@@ -121,7 +121,7 @@ export function AuthRequired({ children }: React.PropsWithChildren) {
     }
   }, [authState, router]);
 
-  return <>{children}</>;
+  return authState === "signedIn" ? <>{children}</> : null;
 }
 
 export type AuthHeader = {

@@ -29,7 +29,7 @@ const Summary = () => {
     enabled: !!currentUser,
   });
 
-  const { mutate, isLoading } = useMutation<
+  const { mutate, isPending: isLoading } = useMutation<
     unknown,
     unknown,
     any,
@@ -68,8 +68,8 @@ const Summary = () => {
   }, [summaries])
 
   const handleChangeDate: DatePickerProps['onChange'] = (date, dateString) => {
-    if (date) {
-      setCurrentDate(dayjs(dateString).format('DD-MMM-YYYY'));
+    if (date && !Array.isArray(date)) {
+      setCurrentDate(date.format('DD-MMM-YYYY'));
       mutate({
         day: dayjs().diff(date, 'd')
       });

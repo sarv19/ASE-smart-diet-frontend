@@ -36,23 +36,29 @@ Welcome to Smart Diet, an application designed to assist people with disabilitie
 
 ## Getting Started
 
-To get started with Smart Diet locally, follow these steps:
+Use Node.js 24.15 or newer (`nvm use` selects Node 24) and install the locked dependencies:
 
-1. Clone the repository.
-   ```bash
-    git clone https://github.com/your-username/ASE-smart-diet-frontend.git
-   ```
-2. Install dependencies.
-   ```bash
-    cd ASE-smart-diet-frontend
-    npm install
-   ```
-3. Run the application as a development server.
-   ```bash
-    npm run dev
-    # or
-    yarn dev
-    # or
-    pnpm dev
-   ```
-4. Access the application at http://localhost:3000 in your web browser.
+```sh
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. Server-side Firebase authentication requires the
+existing `FIREBASE_PRIVATE_KEY` and `FIREBASE_CLIENT_EMAIL` environment variables.
+
+## Validation and production
+
+```sh
+npm run lint
+npm run typecheck
+npm run build
+npm start
+```
+
+The app uses Next.js 16, React 19, Firebase 13 / Firebase Admin 14, Ant Design 6,
+TanStack Query 5, and Algolia's version 5 client. Webpack remains the production
+bundler for the existing Pages Router and Sass application.
+
+Dependencies are tracked only in `package-lock.json`; use npm for updates to
+avoid npm and Yarn lockfiles drifting apart. TypeScript stays on the latest 6.0
+release supported by the Next.js ESLint configuration.
