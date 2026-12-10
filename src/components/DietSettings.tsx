@@ -67,7 +67,7 @@ const DietSettings = () => {
     <Context.Provider value={contextValue}>
       {contextHolder}
     <div>
-      {isLoading ? (
+      {isLoading || !data ? (
         <div className="page-spinner">
           <Spin />
         </div>

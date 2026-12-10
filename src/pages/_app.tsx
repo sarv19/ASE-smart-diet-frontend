@@ -44,7 +44,7 @@ export default function App({ Component, pageProps }: AppProps) {
     token: { colorBgContainer },
   } = theme.useToken();
 
-  const queryClient = new QueryClient();
+  const [queryClient] = useState(() => new QueryClient());
 
   const { signIn, authState, signOut } = useAuth();
 

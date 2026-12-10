@@ -1,7 +1,6 @@
 import { useAuth } from "@/modules/auth";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Form, Select, Spin } from "antd";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { transformIngredientList } from "./utils";
 import * as summaryAction from "@/modules/summary/actions";
@@ -9,9 +8,6 @@ import * as foodPreferencesAction from "@/modules/settings/foodPreferences/actio
 
 const FoodPreferences = () => {
   const { t } = useTranslation("", { useSuspense: false });
-  const [preferedIngredients, setPreferedIngredients] = useState<any[]>([]);
-  const [unwantedIngredients, setUnwantedIngredients] = useState<any[]>([]);
-  const [allergens, setAllergens] = useState<any[]>([]);
 
   const { currentUser } = useAuth();
 
@@ -22,19 +18,19 @@ const FoodPreferences = () => {
     enabled: !!currentUser,
   });
 
-  const { refetch } = useQuery({
+  const { data: preferences, refetch } = useQuery({
     queryFn: async () =>
       foodPreferencesAction.get((await currentUser?.getIdToken()) || ""),
-    queryKey: [foodPreferencesAction.get.key, currentUser],
-    onSuccess: (data) => {
-      setPreferedIngredients(transformIngredientList(data?.preferred));
-      setUnwantedIngredients(transformIngredientList(data?.unwanted));
-      setAllergens(transformIngredientList(data?.allergens));
-    },
+    queryKey: [foodPreferencesAction.get.key, currentUser?.uid],
+    enabled: !!currentUser,
   });
 
+  const preferedIngredients = transformIngredientList(preferences?.preferred);
+  const unwantedIngredients = transformIngredientList(preferences?.unwanted);
+  const allergens = transformIngredientList(preferences?.allergens);
+
   const { mutate: addFoodPreference } = useMutation({
-    mutationFn: async (body) =>
+    mutationFn: async (body: { ingredientId: number; recommendLevel: number }) =>
       foodPreferencesAction.post((await currentUser?.getIdToken()) || "", body),
     onSuccess: () => refetch(),
   });
@@ -42,7 +38,7 @@ const FoodPreferences = () => {
   const newAllIngre = transformIngredientList(allIngredients?.data);
 
   const { mutate: deleteFoodPreference } = useMutation({
-    mutationFn: async (body) =>
+    mutationFn: async (body: { preferenceId: number }) =>
       foodPreferencesAction.remove(
         (await currentUser?.getIdToken()) || "",
         body
@@ -118,7 +114,7 @@ const FoodPreferences = () => {
             mode="multiple"
             style={{ width: "100%" }}
             placeholder="Please select"
-            defaultValue={preferedIngredients}
+            value={preferedIngredients.map((item: any) => item.value)}
             options={newAllIngre}
             onDeselect={(e: any) => handleChange(e, 1, true)}
             onSelect={(e: any) => handleChange(e, 1, false)}
@@ -132,7 +128,7 @@ const FoodPreferences = () => {
             mode="multiple"
             style={{ width: "100%" }}
             placeholder="Please select"
-            defaultValue={unwantedIngredients}
+            value={unwantedIngredients.map((item: any) => item.value)}
             options={newAllIngre}
             onDeselect={(e: any) => handleChange(e, 0, true)}
             onSelect={(e: any) => handleChange(e, 0, false)}
@@ -143,7 +139,7 @@ const FoodPreferences = () => {
             mode="multiple"
             style={{ width: "100%" }}
             placeholder="Please select"
-            defaultValue={allergens}
+            value={allergens.map((item: any) => item.value)}
             onDeselect={(e: any) => handleChange(e, -1, true)}
             onSelect={(e: any) => handleChange(e, -1, false)}
             options={newAllIngre}
